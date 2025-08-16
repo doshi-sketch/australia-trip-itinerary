@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Australia Trip Itinerary</title>
+    <meta name="description" content="Plan your perfect trip to Australia with our interactive itinerary planner">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="logo">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <span>Aussie Adventure</span>
+                </div>
+                <div class="nav-menu">
+                    <a href="#destinations" class="nav-link">Destinations</a>
+                    <a href="#itinerary" class="nav-link">Itinerary</a>
+                    <a href="#tips" class="nav-link">Travel Tips</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                </div>
+                <div class="hamburger">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </div>
+            </div>
+        </nav>
+        <div class="hero-section">
+            <div class="hero-content">
+                <h1 class="hero-title">Discover Australia</h1>
+                <p class="hero-subtitle">Plan your ultimate Australian adventure with our comprehensive travel itinerary</p>
+                <button class="cta-button" onclick="scrollToSection('itinerary')">
+                    <i class="fas fa-route"></i>
+                    Plan Your Trip
+                </button>
+            </div>
+            <div class="hero-image">
+                <div class="placeholder-image">
+                    <i class="fas fa-image"></i>
+                    <span>Sydney Opera House</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <section id="destinations" class="destinations-section">
+            <div class="container">
+                <h2 class="section-title">Popular Destinations</h2>
+                <div class="destinations-grid">
+                    <div class="destination-card">
+                        <div class="destination-image">
+                            <i class="fas fa-city"></i>
+                        </div>
+                        <div class="destination-content">
+                            <h3>Sydney</h3>
+                            <p>Iconic Opera House, Harbour Bridge, and beautiful beaches</p>
+                            <div class="destination-stats">
+                                <span><i class="fas fa-clock"></i> 3-4 days</span>
+                                <span><i class="fas fa-star"></i> Must-see</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="destination-card">
+                        <div class="destination-image">
+                            <i class="fas fa-mountain"></i>
+                        </div>
+                        <div class="destination-content">
+                            <h3>Melbourne</h3>
+                            <p>Cultural capital with great food, coffee, and street art</p>
+                            <div class="destination-stats">
+                                <span><i class="fas fa-clock"></i> 3-4 days</span>
+                                <span><i class="fas fa-coffee"></i> Foodie paradise</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="destination-card">
+                        <div class="destination-image">
+                            <i class="fas fa-water"></i>
+                        </div>
+                        <div class="destination-content">
+                            <h3>Great Barrier Reef</h3>
+                            <p>World's largest coral reef system for snorkeling and diving</p>
+                            <div class="destination-stats">
+                                <span><i class="fas fa-clock"></i> 2-3 days</span>
+                                <span><i class="fas fa-fish"></i> Marine life</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="destination-card">
+                        <div class="destination-image">
+                            <i class="fas fa-tree"></i>
+                        </div>
+                        <div class="destination-content">
+                            <h3>Uluru</h3>
+                            <p>Sacred monolith in the heart of the Red Centre</p>
+                            <div class="destination-stats">
+                                <span><i class="fas fa-clock"></i> 2 days</span>
+                                <span><i class="fas fa-moon"></i> Spiritual</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="itinerary" class="itinerary-section">
+            <div class="container">
+                <h2 class="section-title">Your 14-Day Australia Itinerary</h2>
+                <div class="itinerary-controls">
+                    <button class="filter-btn active" data-filter="all">All Days</button>
+                    <button class="filter-btn" data-filter="sydney">Sydney</button>
+                    <button class="filter-btn" data-filter="melbourne">Melbourne</button>
+                    <button class="filter-btn" data-filter="cairns">Cairns</button>
+                    <button class="filter-btn" data-filter="uluru">Uluru</button>
+                </div>
+                <div class="itinerary-timeline">
+                    <div class="itinerary-item" data-city="sydney">
+                        <div class="day-number">Day 1</div>
+                        <div class="itinerary-content">
+                            <h3>Arrival in Sydney</h3>
+                            <ul>
+                                <li><i class="fas fa-plane-arrival"></i> Arrive at Sydney Kingsford Smith Airport</li>
+                                <li><i class="fas fa-hotel"></i> Check into hotel in Circular Quay area</li>
+                                <li><i class="fas fa-walking"></i> Evening stroll around Sydney Harbour</li>
+                                <li><i class="fas fa-utensils"></i> Dinner at a harbourside restaurant</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="itinerary-item" data-city="sydney">
+                        <div class="day-number">Day 2</div>
+                        <div class="itinerary-content">
+                            <h3>Sydney Icons</h3>
+                            <ul>
+                                <li><i class="fas fa-landmark"></i> Sydney Opera House tour (morning)</li>
+                                <li><i class="fas fa-road"></i> Walk across Sydney Harbour Bridge</li>
+                                <li><i class="fas fa-leaf"></i> Explore Royal Botanic Gardens</li>
+                                <li><i class="fas fa-shopping-bag"></i> Afternoon at The Rocks markets</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="itinerary-item" data-city="sydney">
+                        <div class="day-number">Day 3</div>
+                        <div class="itinerary-content">
+                            <h3>Beach Day</h3>
+                            <ul>
+                                <li><i class="fas fa-umbrella-beach"></i> Morning at Bondi Beach</li>
+                                <li><i class="fas fa-hiking"></i> Bondi to Coogee coastal walk</li>
+                                <li><i class="fas fa-swimmer"></i> Swimming and surfing lessons</li>
+                                <li><i class="fas fa-cocktail"></i> Sunset drinks at beach bar</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="itinerary-item" data-city="melbourne">
+                        <div class="day-number">Day 4</div>
+                        <div class="itinerary-content">
+                            <h3>Travel to Melbourne</h3>
+                            <ul>
+                                <li><i class="fas fa-plane"></i> Morning flight to Melbourne</li>
+                                <li><i class="fas fa-hotel"></i> Check into hotel in CBD</li>
+                                <li><i class="fas fa-palette"></i> Explore street art in laneways</li>
+                                <li><i class="fas fa-coffee"></i> Coffee culture tour</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="itinerary-item" data-city="melbourne">
+                        <div class="day-number">Day 5</div>
+                        <div class="itinerary-content">
+                            <h3>Melbourne Culture</h3>
+                            <ul>
+                                <li><i class="fas fa-building"></i> Visit Queen Victoria Market</li>
+                                <li><i class="fas fa-museum"></i> Melbourne Museum and Gardens</li>
+                                <li><i class="fas fa-theater-masks"></i> Evening show in Arts Precinct</li>
+                                <li><i class="fas fa-utensils"></i> Dinner in Chinatown</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="load-more-container">
+                    <button class="load-more-btn" onclick="loadMoreDays()">
+                        <i class="fas fa-plus"></i>
+                        Load More Days
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="tips" class="tips-section">
+            <div class="container">
+                <h2 class="section-title">Essential Travel Tips</h2>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <div class="tip-icon">
+                            <i class="fas fa-passport"></i>
+                        </div>
+                        <h3>Visa Requirements</h3>
+                        <p>Most visitors need an Electronic Travel Authority (ETA) or eVisitor visa. Apply online before travel.</p>
+                    </div>
+                    <div class="tip-card">
+                        <div class="tip-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <h3>Currency</h3>
+                        <p>Australian Dollar (AUD). Cards widely accepted. ATMs available everywhere.</p>
+                    </div>
+                    <div class="tip-card">
+                        <div class="tip-icon">
+                            <i class="fas fa-thermometer-half"></i>
+                        </div>
+                        <h3>Weather</h3>
+                        <p>Seasons are opposite to Northern Hemisphere. Best time varies by region.</p>
+                    </div>
+                    <div class="tip-card">
+                        <div class="tip-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3>Safety</h3>
+                        <p>Australia is very safe. Be sun-smart and follow local wildlife guidelines.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="contact" class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Contact Us</h3>
+                    <p><i class="fas fa-envelope"></i> hello@aussieadventure.com</p>
+                    <p><i class="fas fa-phone"></i> +61 2 1234 5678</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Follow Us</h3>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#destinations">Destinations</a></li>
+                        <li><a href="#itinerary">Itinerary</a></li>
+                        <li><a href="#tips">Travel Tips</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Aussie Adventure. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/script.js"></script>
+</body>
+</html>

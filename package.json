@@ -1,0 +1,32 @@
+{
+  "name": "australia-trip-itinerary",
+  "version": "1.0.0",
+  "description": "Interactive web app for planning a comprehensive Australia travel itinerary",
+  "main": "index.html",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "dev": "python3 -m http.server 3000",
+    "preview": "python3 -m http.server 5000",
+    "serve": "python3 -m http.server"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/username/australia-trip-itinerary.git"
+  },
+  "keywords": [
+    "australia",
+    "travel",
+    "itinerary",
+    "trip-planning",
+    "tourism",
+    "web-app",
+    "javascript",
+    "html",
+    "css"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "homepage": "https://username.github.io/australia-trip-itinerary",
+  "devDependencies": {},
+  "dependencies": {}
+}
