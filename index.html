@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Australia Trip Itinerary</title>
+    <style>
+        :root {
+            --card-width: 90vw;
+            --card-height: 80vh;
+            --max-card-width: 800px;
+            --max-card-height: 700px;
+            --swipe-threshold: 30px;
+            --transition-duration: 0.5s;
+            --shadow-color: rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            overflow-x: hidden;
+            touch-action: pan-y;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            perspective: 1200px;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .card-stack {
+            position: relative;
+            width: var(--card-width);
+            height: var(--card-height);
+            max-width: var(--max-card-width);
+            max-height: var(--max-card-height);
+            transform-style: preserve-3d;
+        }
+
+        .card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            padding: 20px;
+            overflow-y: auto;
+            backface-visibility: hidden;
+            transform-style: preserve-3d;
+            transition: transform var(--transition-duration) ease, box-shadow var(--transition-duration) ease;
+            cursor: grab;
+            user-select: none;
+        }
+
+        .card:active {
+            cursor: grabbing;
+        }
+
+        .card h2 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        .card h3 {
+            color: #7f8c8d;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .card-section {
+            margin-bottom: 20px;
+        }
+
+        .card-section h4 {
+            color: #3498db;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .card-section ul {
+            list-style-type: none;
+            padding-left: 15px;
+        }
+
+        .card-section li {
+            margin-bottom: 8px;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .card-section li:before {
+            content: "•";
+            color: #3498db;
+            position: absolute;
+            left: 0;
+        }
+
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .image-gallery img {
+            width: 100%;
+            border-radius: 8px;
+            aspect-ratio: 4/3;
+            object-fit: cover;
+        }
+
+        .swipe-instructions {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            text-align: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .swipe-instructions span {
+            display: inline-block;
+            margin: 0 5px;
+            font-weight: bold;
+        }
+
+        .final-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .final-card h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .final-card p {
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .share-button {
+            background-color: #25D366;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.3s;
+        }
+
+        .share-button:hover {
+            background-color: #128C7E;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 5px;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .nav-indicator {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #bdc3c7;
+            transition: background 0.3s, transform 0.3s;
+        }
+
+        .nav-dot.active {
+            background: #3498db;
+            transform: scale(1.2);
+        }
+
+        @media (min-width: 768px) {
+            :root {
+                --card-width: 80vw;
+            }
+
+            .image-gallery {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            :root {
+                --card-width: 70vw;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            :root {
+                --card-width: 60vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card-stack" id="cardStack">
+            <!-- Cards will be dynamically inserted here -->
+        </div>
+    </div>
+
+    <div class="nav-indicator" id="navIndicator">
+        <!-- Navigation dots will be dynamically inserted here -->
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Trip data
+            const tripData = [
+                {
+                    title: "Brisbane",
+                    dates: "Dec 20 - Day 1",
+                    activities: [
+                        "Mt Coot-tha Lookout",
+                        "Botanic Gardens",
+                        "River Walk"
+                    ],
+                    veganEats: [
+                        "Grown Cafe",
+                        "The Green Edge"
+                    ],
+                    images: [
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+                    ]
+                },
+                {
+                    title: "Byron Bay",
+                    dates: "Dec 21-23 - Days 2-4",
+                    activities: [
+                        "Lighthouse hike",
+                        "Tallow Beach",
+                        "Dolphin Cruise"
+                    ],
+                    veganEats: [
+                        "No Bones",
+                        "Manna Haven"
+                    ],
+                    images: [
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+                    ]
+                },
+                {
+                    title: "Hobart",
+                    dates: "Dec 24-26 - Days 5-7",
+                    activities: [
+                        "Salamanca Market",
+                        "Mt Wellington",
+                        "Freycinet NP"
+                    ],
+                    veganEats: [
+                        "Veg Bar",
+                        "Aloft"
+                    ],
+                    images: [
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+                    ]
+                },
+                {
+                    title: "Sydney & Blue Mountains",
+                    dates: "Dec 27-29 - Days 8-10",
+                    activities: [
+                        "Opera House",
+                        "Bondi-Coogee Walk",
+                        "Three Sisters"
+                    ],
+                    veganEats: [
+                        "Yellow",
+                        "Gigi's Pizzeria"
+                    ],
+                    images: [
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+                    ]
+                },
+                {
+                    title: "Jervis Bay",
+                    dates: "Dec 30-Jan 1 - Days 11-13",
+                    activities: [
+                        "Hyams Beach",
+                        "White Sands Walk",
+                        "NYE Picnic"
+                    ],
+                    veganEats: [
+                        "Pilgrims Vegetarian Cafe"
+                    ],
+                    images: [
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+                    ]
+                },
+                {
+                    title: "Sydney Departure",
+                    dates: "Jan 2-3 - Days 14-15",
+                    activities: [
+                        "Botanic Gardens",
+                        "Manly Ferry"
+                    ],
+                    veganEats: [],
+                    images: [
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        "https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+                    ]
+                },
+                {
+                    isFinal: true,
+                    title: "Are you game?",
+                    message: "Ready to embark on this amazing vegan adventure through Australia? Share this itinerary with your travel buddies and start planning your trip today!",
+                    shareText: "Check out this awesome Australia trip itinerary! 🚀✈️"
+                }
+            ];
+
+            // DOM elements
+            const cardStack = document.getElementById('cardStack');
+            const navIndicator = document.getElementById('navIndicator');
+            const toast = document.getElementById('toast');
+
+            // State variables
+            let currentIndex = 0;
+            let startX, startY, moveX, moveY;
+            let isDragging = false;
+            let touchStartTime;
+            let velocity = 0;
+
+            // Initialize the app
+            function init() {
+                createCards();
+                createNavDots();
+                updateNavIndicator();
+                setupEventListeners();
+                showToast("Swipe in any direction to navigate");
+            }
+
+            // Create cards from trip data
+            function createCards() {
+                tripData.forEach((data, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.dataset.index = index;
+
+                    if (data.isFinal) {
+                        card.classList.add('final-card');
+                        card.innerHTML = `
+                            <h2>${data.title}</h2>
+                            <p>${data.message}</p>
+                            <button class="share-button" onclick="shareItinerary()">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+                                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-6.29-3.51c-.545 1.492-1.66 4.06-1.98 4.656-.319.596-.639.71-1.194.71l-.135-.015c-.319-.038-.761-.17-1.135-.347-1.497-.736-2.502-2.313-2.502-4.196 0-2.982 2.193-5.539 4.46-5.539 1.135 0 2.006.425 2.502.808.545.43.894 1.052.894 1.785 0 .688-.242 1.331-.545 1.938m6.818-6.785h-13.5c-1.136 0-2.023.888-2.023 2.023v13.5c0 1.136.887 2.023 2.023 2.023h13.5c1.136 0 2.023-.887 2.023-2.023v-13.5c0-1.135-.887-2.023-2.023-2.023"/>
+                                </svg>
+                                Share via WhatsApp
+                            </button>
+                        `;
+                    } else {
+                        card.innerHTML = `
+                            <h2>${data.title}</h2>
+                            <h3>${data.dates}</h3>
+                            
+                            <div class="card-section">
+                                <h4>Activities</h4>
+                                <ul>
+                                    ${data.activities.map(activity => `<li>${activity}</li>`).join('')}
+                                </ul>
+                            </div>
+                            
+                            ${data.veganEats.length > 0 ? `
+                            <div class="card-section">
+                                <h4>Vegan Eats</h4>
+                                <ul>
+                                    ${data.veganEats.map(eat => `<li>${eat}</li>`).join('')}
+                                </ul>
+                            </div>
+                            ` : ''}
+                            
+                            <div class="image-gallery">
+                                ${data.images.map(img => `<img src="${img}" alt="${data.title}">`).join('')}
+                            </div>
+                            
+                            <div class="swipe-instructions">
+                                Swipe <span>←</span><span>→</span><span>↑</span><span>↓</span> to navigate
+                            </div>
+                        `;
+                    }
+
+                    cardStack.appendChild(card);
+                });
+
+                // Position all cards behind the first one
+                const cards = document.querySelectorAll('.card');
+                cards.forEach((card, index) => {
+                    if (index === 0) {
+                        card.style.transform = 'translateZ(0)';
+                        card.style.opacity = '1';
+                    } else {
+                        card.style.transform = 'translateZ(-100px)';
+                        card.style.opacity = '0';
+                    }
+                });
+            }
+
+            // Create navigation dots
+            function createNavDots() {
+                tripData.forEach((_, index) => {
+                    const dot = document.createElement('div');
+                    dot.className = 'nav-dot';
+                    dot.dataset.index = index;
+                    dot.addEventListener('click', () => goToCard(index));
+                    navIndicator.appendChild(dot);
+                });
+            }
+
+            // Update navigation indicator
+            function updateNavIndicator() {
+                const dots = document.querySelectorAll('.nav-dot');
+                dots.forEach(dot => {
+                    if (parseInt(dot.dataset.index) === currentIndex) {
+                        dot.classList.add('active');
+                    } else {
+                        dot.classList.remove('active');
+                    }
+                });
+            }
+
+            // Setup event listeners
+            function setupEventListeners() {
+                // Touch events
+                cardStack.addEventListener('touchstart', handleStart, { passive: false });
+                cardStack.addEventListener('touchmove', handleMove, { passive: false });
+                cardStack.addEventListener('touchend', handleEnd);
+
+                // Mouse events
+                cardStack.addEventListener('mousedown', handleStart);
+                cardStack.addEventListener('mousemove', handleMove);
+                cardStack.addEventListener('mouseup', handleEnd);
+                cardStack.addEventListener('mouseleave', handleEnd);
+
+                // Keyboard navigation
+                document.addEventListener('keydown', handleKeyDown);
+            }
+
+            // Handle start of interaction
+            function handleStart(e) {
+                if (e.type === 'mousedown') {
+                    e.preventDefault();
+                }
+                
+                isDragging = true;
+                touchStartTime = Date.now();
+                
+                if (e.type.includes('touch')) {
+                    startX = e.touches[0].clientX;
+                    startY = e.touches[0].clientY;
+                } else {
+                    startX = e.clientX;
+                    startY = e.clientY;
+                }
+                
+                velocity = 0;
+            }
+
+            // Handle movement during interaction
+            function handleMove(e) {
+                if (!isDragging) return;
+                
+                if (e.type === 'mousemove') {
+                    e.preventDefault();
+                }
+                
+                let clientX, clientY;
+                
+                if (e.type.includes('touch')) {
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                } else {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                }
+                
+                moveX = clientX - startX;
+                moveY = clientY - startY;
+                velocity = Math.sqrt(moveX * moveX + moveY * moveY) / (Date.now() - touchStartTime);
+                
+                // Calculate angle for diagonal swipes (45° ± 22.5°)
+                const angle = Math.atan2(moveY, moveX) * (180 / Math.PI);
+                const isDiagonal = (angle > 22.5 && angle < 67.5) || (angle > -157.5 && angle < -112.5) || 
+                                 (angle > 112.5 && angle < 157.5) || (angle > -67.5 && angle < -22.5);
+                
+                // Apply transform based on movement
+                const currentCard = document.querySelector(`.card[data-index="${currentIndex}"]`);
+                
+                if (Math.abs(moveX) > Math.abs(moveY)) {
+                    // More horizontal movement
+                    currentCard.style.transform = `translateX(${moveX}px) rotateY(${moveX * 0.1}deg) translateZ(0)`;
+                } else {
+                    // More vertical movement
+                    currentCard.style.transform = `translateY(${moveY}px) rotateX(${-moveY * 0.1}deg) translateZ(0)`;
+                }
+                
+                // Add shadow based on direction
+                const shadowX = moveX * 0.1;
+                const shadowY = moveY * 0.1;
+                currentCard.style.boxShadow = `${-shadowX}px ${-shadowY}px 30px var(--shadow-color)`;
+            }
+
+            // Handle end of interaction
+            function handleEnd() {
+                if (!isDragging) return;
+                isDragging = false;
+                
+                const currentCard = document.querySelector(`.card[data-index="${currentIndex}"]`);
+                
+                // Reset card position if threshold not met
+                if (Math.abs(moveX) < 30 && Math.abs(moveY) < 30) {
+                    resetCardPosition();
+                    return;
+                }
+                
+                // Determine direction based on movement and velocity
+                let direction;
+                const absMoveX = Math.abs(moveX);
+                const absMoveY = Math.abs(moveY);
+                
+                if (absMoveX > absMoveY) {
+                    direction = moveX > 0 ? 'right' : 'left';
+                } else {
+                    direction = moveY > 0 ? 'down' : 'up';
+                }
+                
+                // Check if we should skip cards based on velocity
+                const skipCount = velocity > 1 ? Math.floor(velocity) : 1;
+                
+                // Move to next/previous card
+                if (direction === 'right' || direction === 'down') {
+                    goToCard(currentIndex - skipCount);
+                } else {
+                    goToCard(currentIndex + skipCount);
+                }
+                
+                // Reset movement tracking
+                moveX = 0;
+                moveY = 0;
+            }
+
+            // Reset card position
+            function resetCardPosition() {
+                const currentCard = document.querySelector(`.card[data-index="${currentIndex}"]`);
+                currentCard.style.transition = 'transform 0.3s ease, box-shadow 0.3s ease';
+                currentCard.style.transform = 'translateZ(0)';
+                currentCard.style.boxShadow = '0 10px 30px var(--shadow-color)';
+                
+                setTimeout(() => {
+                    currentCard.style.transition = '';
+                }, 300);
+            }
+
+            // Navigate to specific card
+            function goToCard(newIndex) {
+                // Handle circular looping
+                if (newIndex < 0) {
+                    newIndex = tripData.length - 1;
+                } else if (newIndex >= tripData.length) {
+                    newIndex = 0;
+                }
+                
+                const currentCard = document.querySelector(`.card[data-index="${currentIndex}"]`);
+                const nextCard = document.querySelector(`.card[data-index="${newIndex}"]`);
+                
+                // Animate current card out
+                currentCard.style.transition = 'transform var(--transition-duration) ease, opacity var(--transition-duration) ease';
+                currentCard.style.transform = 'translateZ(-100px)';
+                currentCard.style.opacity = '0';
+                
+                // Animate next card in
+                nextCard.style.transition = 'transform var(--transition-duration) ease, opacity var(--transition-duration) ease';
+                nextCard.style.transform = 'translateZ(0)';
+                nextCard.style.opacity = '1';
+                
+                // Reset transitions after animation
+                setTimeout(() => {
+                    currentCard.style.transition = '';
+                    nextCard.style.transition = '';
+                }, 500);
+                
+                // Update current index
+                currentIndex = newIndex;
+                updateNavIndicator();
+            }
+
+            // Handle keyboard navigation
+            function handleKeyDown(e) {
+                switch(e.key) {
+                    case 'ArrowLeft':
+                    case 'ArrowUp':
+                        goToCard(currentIndex - 1);
+                        break;
+                    case 'ArrowRight':
+                    case 'ArrowDown':
+                        goToCard(currentIndex + 1);
+                        break;
+                }
+            }
+
+            // Show toast message
+            function showToast(message, duration = 3000) {
+                toast.textContent = message;
+                toast.classList.add('show');
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, duration);
+            }
+
+            // Share itinerary via WhatsApp
+            window.shareItinerary = function() {
+                const shareText = tripData.find(item => item.isFinal)?.shareText || "Check out this awesome Australia trip itinerary!";
+                const shareUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+                
+                window.open(shareUrl, '_blank');
+                showToast("Sharing via WhatsApp...");
+            };
+
+            // Initialize the app
+            init();
+        });
+    </script>
+</body>
+</html>
